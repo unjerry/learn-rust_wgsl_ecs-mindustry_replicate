@@ -224,8 +224,38 @@ $$
 
 
 \section{Definitions}
+这个部分定义抽象层面的游戏元素，暂时不会
+去思考实现问题，是一种公理化的先行定义
+\subsection{基础参数}
+\subsubsection{单位}
+游戏内使用统一的单位米
+\(m\)
+对应现实中的
+meter
+同样的使用
+\(k^{n}m\)
+表示衍生单位\\
 \subsection{游戏元素}
 \subsubsection{窗口}
+窗口指的是屏幕上打开的窗口，一般会有如下
+参数
+
+像素大小：指的是具体不同设备上的像素大小，
+如大屏幕下会有
+(width,height)=（1920，1080）
+一些老的屏幕或者手机屏幕可能是
+(width,height)=（1280，720）
+一般
+(width,height)
+二元组也可也使用
+(width,aspectratio=height/width)
+等价表示，单位是
+（px,px）
+
+抽象尺寸：指的是游戏世界空间中相机视窗尺
+寸，单位是m
+
+视场角：
 \subsubsection{相机}
 \subsubsection{相机-窗口变换}
 
