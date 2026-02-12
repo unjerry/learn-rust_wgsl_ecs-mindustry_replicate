@@ -1,5 +1,6 @@
 {
     "rust-analyzer.linkedProjects": [
-        "hellbo\\Cargo.toml"
+        "hellbo\\Cargo.toml",
+        "compudustry\\Cargo.toml",
     ]
 }

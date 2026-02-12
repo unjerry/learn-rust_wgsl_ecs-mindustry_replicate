@@ -1,0 +1,10 @@
+[package]
+name = "compudustry"
+version = "0.1.0"
+edition = "2024"
+
+# 1D 阶段：纯逻辑，无图形依赖
+# 后续阶段会在此处逐步加入：
+#   wgpu, winit, hecs, egui, glam ...
+
+[dependencies]
