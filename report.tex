@@ -1,0 +1,296 @@
+% START VALIDATE periubskdj
+% !TEX TS-program = xelatex
+\documentclass[12pt,a4paper]{article}
+
+% 中文最省心：xelatex + ctex
+\usepackage[UTF8]{ctex}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{amsmath, amssymb}
+\usepackage{datetime2}
+
+\geometry{margin=2.5cm}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=red,
+  urlcolor=blue,
+  citecolor=green,
+  pdfauthor={你的名字},
+  pdftitle={Compudustry计算工厂},
+}
+
+\title
+{
+    \textbf{Compudustry}\\
+    \large 计算工厂 
+}
+\author{你的名字}
+\date{\DTMtoday}
+
+\begin{document}
+
+
+
+
+\maketitle
+
+
+
+
+\tableofcontents
+
+
+
+
+\section{游戏总体开发思路}
+类似游戏可以参考Mindustry以及最近的终末地endfield，这种管线
+游戏有很多。我打算从最开始的数值开始，也就是1D游戏，具体参考就是space company
+那样的游戏。之后扩展到1.5D，2D，3D。\\
+1D阶段主要就是打磨数值可玩性，主要参考将会是space company。\\
+1.5D阶段我打算做一个以前从没有过的尝试，也就是把节点蓝图这样的东西做成
+一个管线类游戏，我说的蓝图比如UE5里的程序蓝图，blender里的各种节点系统，
+comfyUI的那种节点系统。\\
+2D主要参考就是Mindustry，异星工场这种平面类的。\\
+3D就随缘了，只有在2D取得巨大成功时才可能有机会组件团队来做3D这个，目前我看到
+最好的参考就是《明日方舟：终末地》endfield。我认为所需的美术和运维成本不是
+我一个人再怎么超进化可以企及的。\\
+
+\paragraph{参考作品的角色定位}
+本文中提及的参考作品并非在玩法或实现上进行简单复刻，而是分别承担不同阶段的设计参考角色：
+
+\begin{itemize}
+  \item \textbf{Space Company}：作为一维（1D）阶段的主要参考对象，用于研究纯数值驱动下的增长节奏、升级曲线以及玩家决策密度。
+  \item \textbf{Mindustry / 异星工厂（Factorio）}：作为二维（2D）阶段的参考对象，用于验证资源管线在明确空间布局下的可扩展性与可视化表达方式。
+  \item \textbf{明日方舟：终末地（Endfield）}：仅作为远期规模化与美术表现的参考对象，不作为当前阶段的实现目标。
+\end{itemize}
+
+因此，不同参考作品对应的是不同开发阶段中的核心问题，而非统一的最终形态。
+
+\paragraph{关于 1.5D 阶段的说明}
+本文所称的 1.5D 阶段，并非二维空间（2D）的简化或过渡版本，而是一种用于表达\textbf{结构关系}的中间维度。
+
+在该阶段中，游戏核心不再是资源在空间中的位置关系，而是资源或数据在不同节点之间的\textbf{变换关系}。其设计灵感主要来源于以下系统：
+
+\begin{itemize}
+  \item Unreal Engine 5 的程序蓝图系统；
+  \item Blender 等软件中的节点式计算系统；
+  \item ComfyUI 等基于节点的数据流工作流。
+\end{itemize}
+
+在 1.5D 阶段中，玩家的主要操作行为是构建和调整一个可执行的有向图（Directed Graph），其中节点代表运算或变换规则，边代表资源或数据的流动路径。该阶段的目标在于验证“结构化变换”本身是否能够形成独立且可持续的游戏性。
+
+\paragraph{各阶段的核心目标}
+为保证开发过程的可验证性与可控性，不同阶段的开发目标被明确区分如下：
+
+\begin{itemize}
+  \item \textbf{1D 阶段}：验证纯数值系统在无空间表达条件下是否具备足够的可玩性、增长节奏与长期扩展潜力。
+  \item \textbf{1.5D 阶段}：验证基于节点与管线的结构化变换系统，是否能够在不引入完整空间布局的前提下形成新的决策深度。
+  \item \textbf{2D 阶段}：在前述系统验证成立的基础上，引入二维空间布局，用于检验系统在空间化之后是否仍然保持可玩性与可扩展性。
+  \item \textbf{3D 阶段}：仅在二维阶段取得显著成功后，作为潜在的长期发展方向进行考虑。
+\end{itemize}
+
+
+
+
+\section{1D阶段：数学部分}
+\subsection{举例}
+\subsubsection{Endfield}
+终末地里的一个基础物品是源矿
+源矿可以通过精炼机制成晶体外壳
+精炼机有一个原料仓库(In)和一个
+产品仓库(Out)，每个都能放置50个单位的物品。
+制作产品需要占用一定量的电力功率。
+两秒完成一次生产。\\
+电力可以视为一种连续的类型，也就是库存是一个json字典
+是一个自由模，但是自由模每一个的value也是一个可以自定义的
+代数结构，默认就是一个新的字典，这种字典嵌套。
+正常库存就视作\(\mathbb{Z}\)
+每个库存单元根据自己的需求在游戏策划阶段调整限制参数(l,u)
+\[
+  z\in[l,u]
+\]
+电力可以视作\(\mathbb{R}\)，同样的有一个限制参数
+更新时按照\(dt\)更新，其实本质上还是一个离散的，按照tick进行更新罢了
+只是\(\mathbb{Z}\)数据结构每次更新就是int上的加法，
+\(\mathbb{R}\)上的更新是一个x+=v*dt这种东西罢了。然后数据类型是实数对应的
+数据类型。
+然后不同东西的生产是一个偏函数。比如
+
+它诱导一个“仿射更新”：
+$$
+  x \mapsto x - c + p
+$$
+
+但由于要满足约束，我们把它变成 **偏函数**（partial function）：
+\[
+  f_{c,p}: A_{\ell,u} \rightharpoonup A_{\ell,u}
+\]
+定义为：
+\[
+  f_{c,p}(x)=
+  \begin{cases}
+    x-c+p,      & \text{若 } x-c+p \in A_{\ell,u}\ (\text{等价于 guard 成立}) \\
+    \text{未定义}, & \text{否则}
+  \end{cases}
+\]
+
+这个 guard 展开就是你熟悉的两条：
+
+“原料够”：\(x \ge c\)（当 \(\ell=0\) 且不允许欠账时）
+
+“不超上限”：\(x-c+p \le u\)
+
+数据：\(c,p\)（以及端口/容器索引）
+
+语义：\(f_{c,p}\in \mathbf{Pfn}\)
+
+具体的例子如下，在Endfield中，精炼机可以精炼源矿并将其制成晶体外壳。
+这个过程用上述框架描述可以如下：
+
+输入库存In={"源矿":"5"}
+(l,u)=(0,50)
+输出库存Out={"晶体外壳":"5"}
+(l,u)=(0,50)
+在\(In\times Out\)这个乘积空间中，执行偏函数
+\[
+  f_{in}\otimes f_{out}=
+  (f_{in}(x),f_{out}(y))
+\]
+\[
+  f_{in}(x)=
+  \begin{cases}
+    x-c,        & \text{若 } x-c \in A_{\ell,u}\ (\text{等价于 guard 成立}) \\
+    \text{未定义}, & \text{否则}
+  \end{cases}
+\]
+其中cp可以也视作\(In\times Out\)空间中的一个元素，这元素对应的就是一种
+配方。
+比如{"源矿":"-1","晶体外壳":"+1"}就是
+
+
+
+\subsubsection{Mindustry}
+在Mindustry中，传送带是核心，虽然和Endfield一样可以手动
+取出货物放入进行生产，但是生产单元生产速度显著快速和库存显著
+的小型化使得这种手动方式完全没有可玩性。传送带变成了一种
+
+在这个例子中我们看看传送带，传送带的逻辑基本上所有的管线类
+游戏都是一样的。这里我们就把Mindustry和Endfield的传送带逻辑
+一起看一下。
+
+基于偏函数的视角，传送带本质上也是一个生产单元(态射),同时改变两个库存
+生产耗时便是传送速率，可以看作一种。
+只不过它的库存可以很多，根据长度决定，也可也不由长度决定。不由长度决定的
+一般就视作传输了。
+\subsection{定义}
+% \begin{verbatim}
+% CREATE TABLE projects (
+%   id INTEGER PRIMARY KEY,
+%   key TEXT NOT NULL UNIQUE,
+%   name TEXT NOT NULL,
+%   color TEXT,
+%   icon TEXT,
+%   status INTEGER NOT NULL DEFAULT 1 CHECK (status IN (0,1)),
+%   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+%   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+% );
+
+% CREATE TRIGGER projects_set_updated_at
+% AFTER UPDATE ON projects
+% FOR EACH ROW
+% BEGIN
+%   UPDATE projects
+%   SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+%   WHERE id = OLD.id;
+% END;
+% \end{verbatim}
+% \subsection{用户界面}
+% 设计为有一个项目列表页面，然后这个页面有一个加号，
+% 点击后便来到注册界面，此界面UI要能完整选择注册内容\\
+% id由SQL生成，key由hash自动生成。\\
+% name由用户UI界面输入，color应该制作一个选择颜色
+% 的UI，icon应该制作一个选择图标的UI，status新建
+% 时应该默认不是archived，
+% \begin{verbatim}created_at和updated_at\end{verbatim}
+% 采用时间戳，自动记录，一个是初次创建项目的时间，
+% 第二个是最后一次修改的时间，这个不需要UI输入程序
+% 自动记录当时的时间戳，确保各个时区通用。
+
+
+
+
+\section{Definitions}
+\subsection{游戏元素}
+\subsubsection{窗口}
+\subsubsection{相机}
+\subsubsection{相机-窗口变换}
+
+
+
+
+% \section{定义：时间线表}
+% \subsection{注册时间线表数据库}
+% \begin{verbatim}
+% PRAGMA foreign_keys = ON;
+
+% CREATE TABLE timeline_events (
+%   id INTEGER PRIMARY KEY,
+
+%   key TEXT NOT NULL UNIQUE,         -- 本条事件hash
+%   project_key TEXT NOT NULL,        -- 对应 projects.key（hash）
+
+%   event_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), -- 贴纸发生时间(UTC)
+
+%   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+%   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+
+%   FOREIGN KEY (project_key) REFERENCES projects(key)
+%     ON DELETE RESTRICT
+%     ON UPDATE CASCADE
+% );
+
+% CREATE TRIGGER timeline_events_set_updated_at
+% AFTER UPDATE ON timeline_events
+% FOR EACH ROW
+% BEGIN
+%   UPDATE timeline_events
+%   SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+%   WHERE id = OLD.id;
+% END;
+
+% CREATE INDEX idx_timeline_events_event_at ON timeline_events(event_at);
+% CREATE INDEX idx_timeline_events_project_key ON timeline_events(project_key);
+% \end{verbatim}
+% \subsection{用户界面}
+% 如概述里讲的，此界面是一个6行每行8个格子，每个格子
+% 代表30分钟的一个格子界面。\\
+% 前端UI应该将当前时间格子高亮，根据时间线表里面记录
+% 的属于这个格子的项目，找到这个注册项目的icon然后显
+% 示一个icon就像贴纸贴在这个格子上，一个贴纸后面根着
+% 这个项目的name。
+% 可以翻页到其他日期，但是这个界面一个页面就只有一天
+% 不同时区会有不同的显示，根据
+% \begin{verbatim}event_at\end{verbatim}
+% 来具体渲染到前端格子贴纸显示。
+
+% 使用层面，只有高亮格子可以点击，点击后显示选择项目
+% 也就是列表选择所有注册项目。选择后便会记录时间线表
+% 数据库，也就是写进新条目的
+% \begin{verbatim}project_key\end{verbatim}中
+% id由SQL生成，key由hash自动生成。\\
+% \begin{verbatim}created_at和updated_at\end{verbatim}
+% 采用和注册项目数据库一样的机制。同时
+% \begin{verbatim}event_at\end{verbatim}
+% 就是代表我贴上贴纸的时间，这个参考系应该就是时间戳的
+% 参考系，和格子无关。
+% 然后这个格子就会多一个icon和项目name显示。
+
+
+
+
+\end{document}
+% END VALIDATE wprofngodb
