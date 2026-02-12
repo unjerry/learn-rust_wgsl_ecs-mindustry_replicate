@@ -1,0 +1,5 @@
+{
+    "rust-analyzer.linkedProjects": [
+        "hellbo\\Cargo.toml"
+    ]
+}
