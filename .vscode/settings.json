@@ -3,5 +3,6 @@
         "hellbo\\Cargo.toml",
         "compudustry\\Cargo.toml",
         "factory-proto\\Cargo.toml",
+        "learn-winit\\Cargo.toml",
     ]
 }
