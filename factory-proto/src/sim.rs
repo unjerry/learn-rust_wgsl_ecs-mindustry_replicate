@@ -214,11 +214,13 @@ impl ConwaySim {
     }
 
     /// 渲染当前状态到 surface texture view
+    ///
+    /// 接受外部 encoder，以便调用方在同一帧中追加其他 render pass（如 egui）
     pub fn render(
         &self,
-        device: &wgpu::Device,
-        queue:  &wgpu::Queue,
-        view:   &wgpu::TextureView,
+        encoder: &mut wgpu::CommandEncoder,
+        queue:   &wgpu::Queue,
+        view:    &wgpu::TextureView,
         screen_w: u32,
         screen_h: u32,
     ) {
@@ -226,7 +228,6 @@ impl ConwaySim {
         let params: [u32; 4] = [GRID_W, GRID_H, screen_w, screen_h];
         queue.write_buffer(&self.render_params_buf, 0, bytemuck::cast_slice(&params));
 
-        let mut encoder = device.create_command_encoder(&Default::default());
         {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("conway_render"),
@@ -247,7 +248,6 @@ impl ConwaySim {
             pass.set_bind_group(0, &self.render_bind_groups[self.current], &[]);
             pass.draw(0..3, 0..1);  // 全屏三角形，3 个顶点，1 个实例
         }
-        queue.submit(std::iter::once(encoder.finish()));
     }
 
     /// 重置为新的随机状态
