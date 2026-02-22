@@ -223,7 +223,7 @@ $$
 
 
 
-\section{Definitions}
+\section{2D阶段：数学部分}
 这个部分定义抽象层面的游戏元素，暂时不会
 去思考实现问题，是一种公理化的先行定义
 \subsection{基础参数}
@@ -268,11 +268,29 @@ meter
 地图分为两个层级，一个在下作为地面，一个
 在上作为方块。
 \subsubsection{地图图块编码}
-地面地图暂时没有设计
+地面地图\\
+0 空  \\
+1 默认石块地面\\
+2 铜矿地面\\
 
-方块地图，
-0 空
-1 代表Conway细胞
+方块地图\\
+0 空\\
+1 代表Conway细胞\\
+2 代表一个墙体\\
+3 0级别传送带\\
+4 基础钻头（可以采掘铜矿）\\
+\subsection{系统}
+系统是玩家如何与游戏进行交互。
+基本上我们需要实现窗口空间一点（a/px,b/px）
+能够还原成世界空间中的一条射线，进而进行选中检测，
+对选中的物体进行高亮显示和其他操作。
+
+游戏ui层要高于射线检测，如果检测ui有活动则ui活动优先
+\subsubsection{data update system}
+Every single parallel operation system is
+implemented as a specific system defined at
+ECS system and dispatch a compute shader to
+manipulate the texture buffer or storage.
 
 
 
